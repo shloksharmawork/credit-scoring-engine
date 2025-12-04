@@ -1,0 +1,12 @@
+﻿{
+    "id":  "20793b36-ff33-40b8-86ed-8b310bc695ac",
+    "userId":  "4c0d91f2-3a89-4ee2-807e-8ab1f81fefdc",
+    "fullName":  null,
+    "age":  30,
+    "employmentType":  "SALARIED",
+    "monthlyIncome":  100000,
+    "currentEMI":  10000,
+    "city":  null,
+    "createdAt":  "2025-12-03T06:32:37.711Z",
+    "updatedAt":  "2025-12-03T06:35:06.301Z"
+}

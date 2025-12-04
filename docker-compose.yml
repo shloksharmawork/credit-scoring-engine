@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: credit_engine_db
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: credit_scoring
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - credit-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U user -d credit_scoring" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: credit_engine_backend
+    ports:
+      - "3001:3001"
+    environment:
+      - DATABASE_URL=postgresql://user:password@postgres:5432/credit_scoring
+      - PORT=3001
+      - JWT_SECRET=A8sdf09asd8fna9d8fh9@SDFN)(*#A)$@#AFH89342
+      - REFRESH_TOKEN_SECRET=supersecret_refresh_key_dev_only
+      - ENCRYPTION_KEY=12345678901234567890123456789012
+      - AES_KEY=12345678901234567890123456789012
+      - HMAC_KEY=abcdefghijklmnopqrstuvwx12345678
+      - ML_SERVICE_URL=http://ml-service:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ml-service:
+        condition: service_started
+    networks:
+      - credit-network
+
+  ml-service:
+    build: ./ml-service
+    container_name: credit_engine_ml
+    ports:
+      - "8000:8000"
+    networks:
+      - credit-network
+    volumes:
+      - ./ml-service:/app
+
+  frontend:
+    build: ./frontend
+    container_name: credit_engine_frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:3001/api
+    depends_on:
+      - backend
+    networks:
+      - credit-network
+
+volumes:
+  postgres_data:
+
+
+networks:
+  credit-network:
+    driver: bridge
