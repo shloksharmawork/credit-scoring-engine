@@ -58,7 +58,17 @@ export default function ProfilePage() {
         setSaving(true)
         setUpdateResult(null)
         try {
-            const res = await api.put("/profile", profile)
+            // Convert string inputs to numbers for validation
+            const payload = {
+                fullName: profile.fullName,
+                age: Number(profile.age),
+                employmentType: profile.employmentType,
+                monthlyIncome: Number(profile.monthlyIncome),
+                currentEMI: Number(profile.currentEMI),
+                city: profile.city
+            }
+
+            const res = await api.put("/profile", payload)
             // Expecting res.data to contain { profile, score, riskBand, reasons }
             if (res.data && res.data.score) {
                 setUpdateResult({
