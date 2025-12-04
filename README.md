@@ -24,15 +24,15 @@ A production-grade credit scoring system powered by Machine Learning, featuring 
 
 ```mermaid
 graph TD
-    Client[Frontend (Next.js)] -->|HTTPS| LB[Load Balancer]
-    LB --> API[Backend API (Express)]
+    Client["Frontend - Next.js"] -->|HTTPS| LB["Load Balancer"]
+    LB --> API["Backend API - Express"]
     
     subgraph "Secure Zone"
-        API -->|Read/Write| DB[(PostgreSQL)]
-        API -->|Predict| ML[ML Service (FastAPI)]
+        API -->|Read/Write| DB[("PostgreSQL")]
+        API -->|Predict| ML["ML Service - FastAPI"]
     end
     
-    API -->|Log| Audit[Audit Logs]
+    API -->|Log| Audit["Audit Logs"]
     
     style Client fill:#016FD0,stroke:#fff,color:#fff
     style API fill:#022945,stroke:#fff,color:#fff
