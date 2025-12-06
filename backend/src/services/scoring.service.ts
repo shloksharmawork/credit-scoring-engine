@@ -135,12 +135,20 @@ export class ScoringService {
         const transactionService = new TransactionService();
         const spendingMetrics = await transactionService.getSpendingMetrics(userId);
 
+        // Ensure metrics are within valid ranges for ML service
+        const safeMetrics = {
+            ...metrics,
+            total_balance: Math.max(0, metrics.total_balance),
+            credit_age_months: Math.max(0, metrics.credit_age_months),
+            on_time_payment_ratio: Math.max(0, Math.min(1, metrics.on_time_payment_ratio))
+        };
+
         // 2. Call ML service (Base Score)
         let mlResponse: MLScoreResponse;
         try {
             const response = await axios.post<MLScoreResponse>(
                 `${ML_SERVICE_URL}/predict_score`,
-                metrics,
+                safeMetrics,
                 {
                     headers: { 'Content-Type': 'application/json' },
                     timeout: 5000
